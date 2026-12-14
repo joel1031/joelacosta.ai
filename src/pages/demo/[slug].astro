@@ -1,0 +1,49 @@
+---
+// Loom demo pages linked from Upwork proposals: the video alone, no bar or
+// footer. Hidden from search (noindex here, filtered out of the sitemap in
+// astro.config.mjs). The query string hides the player's title, owner, share
+// button and top bar.
+import BaseHead from '../../components/BaseHead.astro';
+
+export function getStaticPaths() {
+	return [
+		{ params: { slug: 'ghl' }, props: { name: 'GoHighLevel', loom: 'c0097295d3244a7eabc21f988050eb21' } },
+		{ params: { slug: 'crm' }, props: { name: 'CRM', loom: '81211a3f7cec4fff8f69091940a0a542' } },
+		{ params: { slug: 'web-app' }, props: { name: 'Web app', loom: '9986807f4f56451b9d54e90963f65a42' } },
+		{ params: { slug: 'integrations' }, props: { name: 'Integrations', loom: '0840927d0f564029b72b3b40ca60188c' } },
+	];
+}
+
+const { name, loom } = Astro.props;
+const title = `${name} demo · Joel Acosta`;
+const src = `https://www.loom.com/embed/${loom}?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<BaseHead title={title} description="A short walkthrough video." />
+		<meta name="robots" content="noindex" />
+	</head>
+	<body>
+		<main>
+			<iframe src={src} title={title} allow="fullscreen; autoplay" allowfullscreen></iframe>
+		</main>
+	</body>
+</html>
+
+<style>
+	main {
+		min-height: 100dvh;
+		display: grid;
+		place-items: center;
+		padding: 1.5rem;
+		box-sizing: border-box;
+	}
+	iframe {
+		width: min(100%, calc((100dvh - 3rem) * 16 / 9), var(--content-width));
+		aspect-ratio: 16 / 9;
+		border: 0;
+		background: var(--tile);
+	}
+</style>

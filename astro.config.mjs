@@ -18,7 +18,8 @@ export default defineConfig({
 		'/lab': '/work',
 		'/lab/[...slug]': '/work/[...slug]',
 	},
-	integrations: [mdx(), sitemap(), ...cms],
+	// /demo pages are Upwork-only Loom pages, kept out of search.
+	integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/demo/') }), ...cms],
 	fonts: [
 		{
 			provider: fontProviders.google(),
