@@ -11,10 +11,14 @@ export function getStaticPaths() {
 		{ params: { slug: 'crm' }, props: { name: 'CRM', loom: '81211a3f7cec4fff8f69091940a0a542' } },
 		{ params: { slug: 'web-app' }, props: { name: 'Web app', loom: '9986807f4f56451b9d54e90963f65a42' } },
 		{ params: { slug: 'integrations' }, props: { name: 'Integrations', loom: '0840927d0f564029b72b3b40ca60188c' } },
+		{ params: { slug: 'software' }, props: { name: 'Customer portal', loom: '5c05867c8afc4550b87520c02a4f4272', ratio: '3840 / 2114' } },
+		{ params: { slug: 'ai-agent' }, props: { name: 'AI assistant', loom: '92707cd749cb4027bb30ff96e471f2a8', ratio: '3840 / 2114' } },
+		{ params: { slug: 'automation' }, props: { name: 'Automation', loom: 'aacc2087a6ac4f9398687fc98b094cec', ratio: '3840 / 2114' } },
+		{ params: { slug: 'website' }, props: { name: 'Website', loom: '634e9522be6e481abbc0007e7755deec', ratio: '3840 / 2114' } },
 	];
 }
 
-const { name, loom } = Astro.props;
+const { name, loom, ratio } = Astro.props;
 const title = `${name} demo · Joel Acosta`;
 const src = `https://www.loom.com/embed/${loom}?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true`;
 ---
@@ -27,7 +31,7 @@ const src = `https://www.loom.com/embed/${loom}?hide_owner=true&hide_share=true&
 	</head>
 	<body>
 		<main>
-			<iframe src={src} title={title} allow="fullscreen; autoplay" allowfullscreen></iframe>
+			<iframe src={src} title={title} style={ratio && `--ratio: ${ratio}`} allow="fullscreen; autoplay" allowfullscreen></iframe>
 		</main>
 	</body>
 </html>
@@ -38,11 +42,11 @@ const src = `https://www.loom.com/embed/${loom}?hide_owner=true&hide_share=true&
 		display: grid;
 		place-items: center;
 	}
-	/* The template Looms are 4:3; matching it leaves no bars inside the player.
-	   Largest 4:3 box that fits the screen. */
+	/* Matching the video's shape leaves no bars inside the player: 4:3 for the
+	   template Looms, --ratio for the others. Largest such box that fits. */
 	iframe {
-		width: min(100vw, 100dvh * 4 / 3);
-		aspect-ratio: 4 / 3;
+		width: min(100vw, 100dvh * var(--ratio, 4 / 3));
+		aspect-ratio: var(--ratio, 4 / 3);
 		border: 0;
 		background: var(--tile);
 	}
