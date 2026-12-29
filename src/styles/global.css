@@ -513,7 +513,8 @@ body.menu-open .drawer {
 		background: color-mix(in srgb, var(--accent) 20%, var(--cta-bg));
 	}
 }
-/* Whatever lifts keeps its old bottom edge under the mouse, or it would drop, lift and flicker. */
+/* Whatever lifts also holds on to the mouse a few pixels all round, corners included, so it
+   never slides out from under it, drops and lifts again. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 	.cta-book:is(:hover, :focus-visible) {
 		translate: 0 -2px;
@@ -522,8 +523,13 @@ body.menu-open .drawer {
 	.lift:hover::before {
 		content: '';
 		position: absolute;
-		inset: 100% 0 auto;
-		height: 8px;
+		inset: -9px;
+		border-radius: 999px;
+	}
+	/* Behind the card's own words and button. */
+	.lift:hover::before {
+		z-index: -1;
+		border-radius: 30px;
 	}
 	/* Important, because GSAP leaves an inline `translate: none` on what it has revealed. */
 	.lift:hover {
