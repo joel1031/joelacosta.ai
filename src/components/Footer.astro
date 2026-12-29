@@ -11,7 +11,7 @@ const PERSONAL = [
 
 <footer>
 	<nav aria-label="Personal">
-		{PERSONAL.map((p) => <a class="word" href={p.href}>{p.label}</a>)}
+		{PERSONAL.map((p) => <a class="word underline" href={p.href}>{p.label}</a>)}
 	</nav>
 	<small>© 2026 {COMPANY}</small>
 </footer>
@@ -36,11 +36,12 @@ const PERSONAL = [
 		margin: -0.75em -0.3em;
 		font-size: 0.8125rem;
 		color: var(--muted);
-		transition: color var(--hover), text-shadow var(--hover);
+		--trail: 0.18em;
 	}
-	a:hover {
-		color: var(--head);
-		text-shadow: var(--glow);
+	@media (hover: hover) and (pointer: fine) {
+		a:is(:hover, :focus-visible) {
+			color: var(--head);
+		}
 	}
 	small {
 		font-size: 0.6875rem;

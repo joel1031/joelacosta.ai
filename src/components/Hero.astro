@@ -24,10 +24,10 @@ const sources = photos.map((p) => p.src);
 
 	<nav class="hero-nav" id="hero-nav" aria-label="Home">
 		<span class="spacer"></span>
-		<a class="w" href="#about">About</a>
-		<a class="w" href="#process">Process</a>
-		<a class="w" href="#pricing">Pricing</a>
-		<a class="w" href="#faq">FAQ</a>
+		<a class="w underline" href="#about">About</a>
+		<a class="w underline" href="#process">Process</a>
+		<a class="w underline" href="#pricing">Pricing</a>
+		<a class="w underline" href="#faq">FAQ</a>
 		<a class="cta-book" href="#book">Book a Discovery Call</a>
 		<button class="menu" type="button" aria-label="Menu" data-menu><span></span><span></span></button>
 	</nav>
@@ -113,11 +113,12 @@ const sources = photos.map((p) => p.src);
 		color: var(--text);
 		/* Holds up over the brightest photos. */
 		text-shadow: 0 1px 10px rgba(var(--shade), 0.9), 0 0 3px rgba(var(--shade), 0.7);
-		transition: color var(--hover), text-shadow var(--hover);
 	}
-	.w:hover {
-		color: var(--head);
-		text-shadow: var(--glow);
+	@media (hover: hover) and (pointer: fine) {
+		.w:is(:hover, :focus-visible) {
+			color: var(--head);
+			text-shadow: var(--glow);
+		}
 	}
 
 	.copy {

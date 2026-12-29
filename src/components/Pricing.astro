@@ -40,7 +40,7 @@ const PLANS = [
 	<div class="plans">
 		{
 			PLANS.map((p, i) => (
-				<article class:list={['plan', { featured: p.featured, filled: p.filled }]} data-rise={String(i * 0.08)}>
+				<article class:list={['plan', 'lift', { featured: p.featured, filled: p.filled }]} data-rise={String(i * 0.08)}>
 					<div class="head">
 						<h3>{p.name}</h3>
 						<p class="sub">{p.sub}</p>
@@ -89,6 +89,16 @@ const PLANS = [
 	.featured {
 		border-color: var(--accent);
 		box-shadow: 0 2px 4px rgba(var(--ink), 0.04), 0 28px 56px -24px color-mix(in srgb, var(--accent) 35%, transparent);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.plan:hover {
+			border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+			box-shadow: 0 2px 4px rgba(var(--ink), 0.04), 0 32px 56px -24px rgba(var(--ink), 0.28);
+		}
+		.featured:hover {
+			border-color: var(--ice);
+			box-shadow: 0 2px 4px rgba(var(--ink), 0.04), 0 36px 64px -24px color-mix(in srgb, var(--accent) 50%, transparent);
+		}
 	}
 	/* Side by side, the cards share rows, so lists and buttons line up whatever each
 	   heading runs to. The framed card stands a little taller than its neighbours. */

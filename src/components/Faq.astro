@@ -111,7 +111,7 @@ const schema = {
 		letter-spacing: 0.01em;
 		text-align: left;
 		cursor: pointer;
-		transition: color var(--hover), padding var(--hover);
+		transition: color var(--quick), padding var(--hover);
 	}
 	/* One line tall, so the icon sits on the first line of a question that wraps. */
 	.icon {
@@ -120,7 +120,7 @@ const schema = {
 		width: var(--icon);
 		height: 1.4em;
 		color: color-mix(in srgb, var(--hue) 45%, var(--muted));
-		transition: color var(--hover), transform var(--hover), filter var(--hover);
+		transition: color var(--quick), transform var(--hover), filter var(--hover);
 	}
 	.icon::before,
 	.icon::after {
@@ -136,16 +136,24 @@ const schema = {
 	.icon::after {
 		transform: rotate(90deg);
 	}
-	@media (hover: hover) {
+	@media (hover: hover) and (pointer: fine) {
 		.q button:hover {
 			color: var(--head);
 		}
-		.q button:hover .icon {
+		.q button:is(:hover, :focus-visible) .icon {
 			color: var(--hue);
 		}
 	}
-	.q button:focus-visible,
-	.q button:focus-visible .icon {
+	/* The row leans in a little; the button itself stays put. */
+	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		.q button > span {
+			transition: color var(--quick), transform var(--hover), translate var(--quick);
+		}
+		.q button:is(:hover, :focus-visible) > span {
+			translate: 6px 0;
+		}
+	}
+	.q button:focus-visible {
 		color: var(--head);
 	}
 	/* Keyboard ring in the site's greys, held clear of the icon. */

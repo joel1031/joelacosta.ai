@@ -26,7 +26,7 @@ const LINKS = [
 		</svg>
 	</a>
 	<span class="links">
-		{LINKS.map((l) => <a class="w" href={l.href}>{l.label}</a>)}
+		{LINKS.map((l) => <a class="w underline" href={l.href}>{l.label}</a>)}
 		<a class="cta-book" href="/#book"><span>Book a <span class="long">Discovery</span> Call</span></a>
 	</span>
 </nav>
@@ -83,7 +83,7 @@ const LINKS = [
 		height: 44px;
 		margin-block: -10px;
 		color: var(--fg);
-		transition: filter var(--hover), color var(--hover);
+		transition: filter var(--quick), color var(--quick);
 	}
 	.mark {
 		width: 26px;
@@ -98,15 +98,15 @@ const LINKS = [
 	}
 	.w {
 		color: var(--text);
-		transition: color var(--hover), text-shadow var(--hover);
 	}
-	.w:hover {
-		color: var(--head);
-		text-shadow: var(--glow);
-	}
-	.brand:hover {
-		color: var(--head);
-		filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent));
+	@media (hover: hover) and (pointer: fine) {
+		.w:is(:hover, :focus-visible) {
+			color: var(--head);
+		}
+		.brand:is(:hover, :focus-visible) {
+			color: var(--head);
+			filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent));
+		}
 	}
 	/* The section links need the room on either side of the centred mark; below that they
 	   live in the drawer. */
