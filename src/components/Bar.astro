@@ -60,7 +60,18 @@ const LINKS = [
 		transform: translateY(-100%);
 		pointer-events: none;
 		transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease),
-			background-color 0.2s ease, border-color 0.2s ease;
+			background-color 0.2s ease;
+	}
+	/* Turns solid at once and eases back to see-through; a change of colour never fades. */
+	.bar.solid {
+		background: rgb(var(--veil));
+	}
+	.bar.solid,
+	.bar.swap {
+		transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease);
+	}
+	.bar.swap :global(*) {
+		transition: none !important;
 	}
 	.bar.on {
 		opacity: 1;
@@ -160,18 +171,33 @@ const LINKS = [
 		// as grey. The hero is stuck in place, so the page sliding over it (`.sheet`) is what
 		// is measured; its top reaching the top of the screen means the hero is gone.
 		const sheet = document.querySelector('.sheet');
-		// Same over the dark process section, so there the bar goes dark with it.
-		const dark = document.querySelector('#process');
+		// Same over the dark process section, so the bar goes dark with it. It changes in one step,
+		// once the band's rounded corners are out of sight behind it, and is solid around that
+		// moment, so neither colour ever shows through the other as grey.
+		const band = document.querySelector<HTMLElement>('#process');
 		const check = () => {
 			bar.classList.toggle('on', (sheet?.getBoundingClientRect().top ?? 0) <= 0);
-			const mid = bar.offsetHeight / 2;
-			const box = dark?.getBoundingClientRect();
-			if (box && box.top <= mid && box.bottom > mid) bar.dataset.theme = 'dark';
+			if (!band) return;
+			const { top, bottom } = band.getBoundingClientRect();
+			const round = parseFloat(getComputedStyle(band).borderTopLeftRadius);
+			const h = bar.offsetHeight;
+			const near = (from: number, to: number) => from < h + 120 && to > -120;
+			bar.classList.toggle('solid', near(top, top + round) || near(bottom - round, bottom));
+			const dark = top + round <= h && bottom > h;
+			if (dark === (bar.dataset.theme === 'dark')) return;
+			bar.classList.add('swap');
+			if (dark) bar.dataset.theme = 'dark';
 			else delete bar.dataset.theme;
+			// Settle the new colours before transitions come back, or they would fade through grey.
+			bar.querySelectorAll('*').forEach((el) => getComputedStyle(el).color);
+			void bar.offsetHeight;
+			bar.classList.remove('swap');
 		};
 		check();
-		window.addEventListener('scroll', check, { passive: true });
-		document.addEventListener('astro:before-swap', () => window.removeEventListener('scroll', check), { once: true });
+		const off = new AbortController();
+		window.addEventListener('scroll', check, { passive: true, signal: off.signal });
+		window.addEventListener('resize', check, { signal: off.signal });
+		document.addEventListener('astro:before-swap', () => off.abort(), { once: true });
 	}
 	document.addEventListener('astro:page-load', arm);
 </script>
