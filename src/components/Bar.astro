@@ -51,6 +51,7 @@ const LINKS = [
 		padding: calc(16px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 40px) 16px;
 		font-size: 0.9rem;
 		letter-spacing: 0.02em;
+		color: var(--fg);
 		background: rgba(var(--veil), 0.72);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
@@ -58,7 +59,8 @@ const LINKS = [
 		opacity: 0;
 		transform: translateY(-100%);
 		pointer-events: none;
-		transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease);
+		transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease),
+			background-color 0.2s ease, border-color 0.2s ease;
 	}
 	.bar.on {
 		opacity: 1;
@@ -158,7 +160,15 @@ const LINKS = [
 		// as grey. The hero is stuck in place, so the page sliding over it (`.sheet`) is what
 		// is measured; its top reaching the top of the screen means the hero is gone.
 		const sheet = document.querySelector('.sheet');
-		const check = () => bar.classList.toggle('on', (sheet?.getBoundingClientRect().top ?? 0) <= 0);
+		// Same over the dark process section, so there the bar goes dark with it.
+		const dark = document.querySelector('#process');
+		const check = () => {
+			bar.classList.toggle('on', (sheet?.getBoundingClientRect().top ?? 0) <= 0);
+			const mid = bar.offsetHeight / 2;
+			const box = dark?.getBoundingClientRect();
+			if (box && box.top <= mid && box.bottom > mid) bar.dataset.theme = 'dark';
+			else delete bar.dataset.theme;
+		};
 		check();
 		window.addEventListener('scroll', check, { passive: true });
 		document.addEventListener('astro:before-swap', () => window.removeEventListener('scroll', check), { once: true });

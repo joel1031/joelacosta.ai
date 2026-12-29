@@ -400,7 +400,7 @@ body.menu-open .drawer {
 .sec {
 	padding: 14vh clamp(16px, 5vw, 64px) 0;
 }
-/* Every other section sits on a band: the panel grey under a faint field of the hero's dots,
+/* The FAQ sits on a band: the panel grey under a faint field of the hero's dots,
    which thin out toward the band's edges so it never reads as a hard stripe. */
 .band {
 	position: relative;

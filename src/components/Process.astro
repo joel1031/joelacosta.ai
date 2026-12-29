@@ -1,6 +1,7 @@
 ---
-// The five steps every engagement runs through, in order. Step 01 is the call, so the
-// section closes on the button that books it.
+// The five steps every engagement runs through, in order: a line with their names, and the
+// icon and words of one step at a time. The first step is the call, so the section closes on
+// the button that books it. Everything that moves lives in scripts/process.ts.
 const STEPS = [
 	{
 		title: 'Discovery Call',
@@ -25,332 +26,422 @@ const STEPS = [
 ];
 ---
 
-<section class="sec band" id="process">
+<!-- The hero's black again, for one section. It comes in under the same rounded edge the white
+     page has where it slides over the hero, and the white closes over it the same way. -->
+<section class="sec" id="process" data-theme="dark">
 	<h2 class="sec-title" data-lines>
 		<span data-line>Our Proven</span>
 		<span data-line>Process</span>
 	</h2>
 
-	<div class="timeline">
-		<div class="rail" aria-hidden="true"><div class="fill"></div></div>
-		<ol class="steps">
+	<div class="proc">
+		<div class="steps" role="tablist" aria-label="Our process">
 			{
 				STEPS.map((s, i) => (
-					<li class="step" data-rise style={`--row: ${i * 2 + 1}`}>
-						<span class="node" aria-hidden="true">
-							{String(i + 1).padStart(2, '0')}
-						</span>
-						<div class="card" data-spot>
+					<button
+						class="step"
+						type="button"
+						role="tab"
+						id={`step-${i + 1}`}
+						aria-controls={`step-text-${i + 1}`}
+						aria-selected={i === 0 ? 'true' : 'false'}
+						tabindex={i === 0 ? 0 : -1}
+					>
+						<span class="node" aria-hidden="true" />
+						<span class="name">{s.title}</span>
+					</button>
+				))
+			}
+			<span class="line" role="presentation"><span class="fill"></span></span>
+		</div>
+
+		<div class="stage">
+			<div class="board" aria-hidden="true"><canvas></canvas></div>
+			<div class="texts">
+				{
+					STEPS.map((s, i) => (
+						<div
+							class:list={['text', { on: i === 0 }]}
+							role="tabpanel"
+							id={`step-text-${i + 1}`}
+							aria-labelledby={`step-${i + 1}`}
+							tabindex="0"
+						>
 							<h3>{s.title}</h3>
 							<p>{s.body}</p>
 						</div>
-					</li>
-				))
-			}
-		</ol>
-	</div>
+					))
+				}
+			</div>
+		</div>
 
-	<div class="end" data-rise>
-		<button class="cta-book" type="button" data-book>Book a Discovery Call</button>
+		<div class="end">
+			<button class="cta-book" type="button" data-book>Book a Discovery Call</button>
+			<button class="play playing" type="button" aria-label="Pause">
+				<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<g class="i-pause"><rect x="5" y="3" width="5" height="18" rx="1" /><rect x="14" y="3" width="5" height="18" rx="1" /></g>
+					<path class="i-play" d="M6 4.2v15.6a1 1 0 0 0 1.5.86l13-7.8a1 1 0 0 0 0-1.72l-13-7.8A1 1 0 0 0 6 4.2Z" />
+				</svg>
+			</button>
+		</div>
 	</div>
 </section>
 
 <style>
-	.timeline {
-		--hue: var(--accent);
-		/* Badge height on the line: level with the middle of the card title's first line. */
-		--pad: 1.6rem;
-		--title: 1.05rem;
-		--node-y: calc(var(--pad) + var(--edge) + var(--title) * 1.3 / 2);
-		--edge: 2px;
-		--badge: 46px;
-		--r: calc(var(--badge) / 2);
-		--gap: 56px;
+	#process {
+		--round: 28px;
+		--edge: #3a3a3a;
+		/* Colour changes on the line: quick enough to keep up with the words. */
+		--swap: 0.2s ease;
 		position: relative;
-		max-width: 1040px;
-		margin: 4.5em auto 0;
+		margin-top: 14vh;
+		padding-bottom: calc(14vh + var(--round));
+		border-radius: var(--round) var(--round) 0 0;
+		background: var(--bg);
+		color: var(--fg);
 	}
-	.rail {
-		position: absolute;
-		top: var(--node-y);
-		bottom: 0;
-		left: 50%;
-		width: 1px;
-		margin-left: -0.5px;
-		background: var(--line);
-	}
-	/* The gradient is sized to the whole rail (--rail, set by the script), so as the fill
-	   grows each colour stays level with its step instead of stretching. */
-	.fill {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: linear-gradient(to bottom, var(--ice), var(--blue)) top / 100% var(--rail, 100%) no-repeat;
-	}
-	/* The glow is a blurred copy of the line, so it shifts colour along with it and softens
-	   at the tip. */
-	.fill::after {
+	/* The white page coming back over the black. */
+	#process::after {
 		content: '';
 		position: absolute;
-		inset: 0 -3px;
-		background: inherit;
-		filter: blur(4px);
-		opacity: 0.4;
+		inset: auto 0 0;
+		height: var(--round);
+		border-radius: var(--round) var(--round) 0 0;
+		background: #fff;
 	}
-	/* On white the same blur reads as a haze; keep only a trace so the line stays crisp. */
-	:global([data-theme='light']) .fill::after {
-		filter: blur(3px);
-		opacity: 0.18;
+	.proc {
+		max-width: 1120px;
+		margin: clamp(44px, 7vh, 72px) auto 0;
 	}
-	.steps {
-		list-style: none;
-		margin: 0;
+	.step,
+	.play {
+		-webkit-tap-highlight-color: transparent;
 		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font: inherit;
+		letter-spacing: inherit;
+		cursor: pointer;
+	}
+	.step:focus-visible,
+	.text:focus-visible,
+	.play:focus-visible {
+		outline: 2px solid var(--ice);
+		outline-offset: 4px;
+		border-radius: 10px;
 	}
 
-	/* Odd steps sit left of the line, even steps right. Every step spans three equal rows
-	   and starts two rows below the one before, so the badges step evenly however long each
-	   step's copy runs, and every card stretches to the tallest. */
+	/* ---- The line and the names ---- */
 	.steps {
+		position: relative;
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		grid-auto-rows: 1fr;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
 	.step {
 		position: relative;
-		grid-row: var(--row) / span 3;
-		grid-column: 1;
-		display: flex;
-		flex-direction: column;
-		padding-right: var(--gap);
+		z-index: 1;
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		gap: 10px;
+		min-height: 44px;
 	}
-	.step:nth-child(even) {
-		grid-column: 2;
-		padding-right: 0;
-		padding-left: var(--gap);
-	}
-	/* The step number, on the line. Opaque, so the line runs behind it. */
 	.node {
-		position: absolute;
-		top: var(--node-y);
-		right: 0;
 		display: grid;
 		place-items: center;
-		width: var(--badge);
-		height: var(--badge);
-		margin: calc(var(--r) * -1) calc(var(--r) * -1) 0 0;
-		border: 1px solid var(--hue);
-		border-radius: 50%;
-		background: var(--bg);
-		box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 10%, var(--bg));
-		color: var(--hue);
-		font-family: var(--font-unbounded), sans-serif;
-		font-weight: 700;
-		font-size: 0.95rem;
-		line-height: 1;
-		transition: border-color var(--hover), box-shadow var(--hover), color var(--hover);
+		width: 21px;
+		height: 21px;
 	}
-	.step:nth-child(even) .node {
-		right: auto;
-		left: 0;
-		margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
-	}
-	/* A short tick from the badge to its card. */
-	.step::before {
+	/* Ringed in the page's black, so the line stops just short of each dot. */
+	.node::before {
 		content: '';
-		position: absolute;
-		top: var(--node-y);
-		right: var(--r);
-		width: calc(var(--gap) - var(--r));
-		height: 1px;
-		background: color-mix(in srgb, var(--hue) 45%, var(--line));
-		transition: background var(--hover);
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #6e6e6e;
+		box-shadow: 0 0 0 5px var(--bg);
+		transition: background-color var(--swap), scale var(--swap);
 	}
-	.step:nth-child(even)::before {
-		right: auto;
-		left: var(--r);
+	.name {
+		padding-inline: 6px;
+		font-size: 0.95rem;
+		line-height: 1.4;
+		text-align: center;
+		text-wrap: balance;
+		transition: color var(--swap);
 	}
-
-	.card {
-		flex: 1;
-		border: var(--edge) solid color-mix(in srgb, var(--hue) 50%, var(--line));
-		border-radius: 8px;
-		background: var(--bg);
-		padding: var(--pad) 1.6rem 1.5rem;
-		box-shadow: 0 1px 2px rgba(var(--ink), 0.04), 0 16px 32px -20px rgba(var(--ink), 0.18);
-		transition: border-color var(--hover);
+	.step.done .node::before,
+	.step[aria-selected='true'] .node::before {
+		background: var(--accent);
 	}
-	.card h3 {
-		margin: 0 0 0.7em;
-		font-family: var(--font-unbounded), sans-serif;
-		font-weight: 700;
-		font-size: var(--title);
-		line-height: 1.3;
-		letter-spacing: 0;
-		text-transform: uppercase;
+	.step[aria-selected='true'] .name {
 		color: var(--head);
 	}
-	.card p {
-		max-width: 34em;
+	.line {
+		position: absolute;
+		top: 10px;
+		left: 10%;
+		right: 10%;
+		height: 1px;
+		background: var(--edge);
+	}
+	.fill {
+		position: absolute;
+		inset: 0;
+		background: var(--accent);
+		transform: scaleX(var(--at, 0));
+		transform-origin: left;
+	}
+
+	/* ---- The icon and the words ---- */
+	.stage {
+		display: grid;
+		grid-template-columns: minmax(0, 360px) minmax(0, 480px);
+		justify-content: center;
+		align-items: center;
+		gap: clamp(32px, 6vw, 88px);
+		margin-top: clamp(40px, 7vh, 72px);
+	}
+	.board,
+	.texts {
+		touch-action: pan-y;
+	}
+	.board canvas {
+		display: block;
+		width: 100%;
+		aspect-ratio: 104 / 78;
+	}
+	/* All five texts share one cell, so the section is as tall as the longest and nothing below
+	   moves. They swap in one frame and the new one brightens as it slides in, so there is always
+	   exactly one readable text, however fast the clicks come. */
+	.texts {
+		display: grid;
+		align-items: center;
+	}
+	.text {
+		grid-area: 1 / 1;
+		min-width: 0;
+	}
+	@media (scripting: enabled) {
+		.text:not(.on) {
+			visibility: hidden;
+		}
+		.text.in {
+			animation: text-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
+	}
+	@keyframes text-in {
+		from {
+			opacity: 0.45;
+			transform: translateX(calc(var(--way) * 14px));
+		}
+	}
+	.text h3 {
 		margin: 0;
+		color: var(--head);
+		font-family: var(--font-unbounded), sans-serif;
+		font-weight: 700;
+		font-size: 1.25rem;
+		line-height: 1.2;
+		letter-spacing: 0;
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+	.text p {
+		margin: 1em 0 0;
 		color: var(--text);
-		font-size: 1.02rem;
-		line-height: 1.65;
+		line-height: 1.7;
 	}
 
-	/* Lit is the resting state, so it holds without JavaScript and under reduced motion.
-	   Once the script drives the line, a step stays dim until the fill reaches its badge. */
-	.timeline.live .step:not(.lit) .node {
-		border-color: var(--faint);
-		box-shadow: none;
-		color: var(--faint);
-	}
-	.timeline.live .step:not(.lit)::before {
-		background: var(--line);
-	}
-	.timeline.live .step:not(.lit) .card {
-		border-color: var(--line);
-	}
-
+	/* ---- The button, centred on its own; pause sits beside it without pushing it ---- */
 	.end {
-		margin-top: 3.5em;
-		text-align: center;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		align-items: center;
+		margin-top: clamp(48px, 7vh, 72px);
 	}
+	/* The hero's button without its moving light or its halo. */
 	.end .cta-book {
+		--cta-bg: transparent;
+		--cta-edge: #6a6a6a;
+		grid-column: 2;
 		padding: 0.85em 2.1em;
 		font-size: 1.1rem;
+		box-shadow: none;
+	}
+	.end .cta-book::before {
+		content: none;
+	}
+	.play {
+		display: none;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		margin-left: 8px;
+		border-radius: 50%;
+		transition: color var(--swap), background-color var(--swap);
+	}
+	.play:focus-visible {
+		border-radius: 50%;
+	}
+	.play svg {
+		width: 16px;
+		height: 16px;
+	}
+	.play.playing .i-play,
+	.play:not(.playing) .i-pause {
+		display: none;
+	}
+	/* Nothing moves by itself without motion or scripts, so there is nothing to pause. */
+	@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+		.play {
+			display: grid;
+		}
 	}
 
-	/* Phones: the line moves to the left edge, in far enough that the badges fit, and every
-	   step sits to its right. */
-	@media (max-width: 760px) {
-		.timeline {
-			--pad: 1.3rem;
-			--title: 0.98rem;
-			--badge: 36px;
-			--gap: 50px;
-			--x: var(--r);
-			margin-top: 3em;
+	@media (hover: hover) and (pointer: fine) {
+		.step:is(:hover, :focus-visible) .name {
+			color: var(--head);
 		}
-		.rail {
-			left: var(--x);
+		.step:is(:hover, :focus-visible) .node::before {
+			background: var(--head);
+		}
+		.play:is(:hover, :focus-visible) {
+			background: #232323;
+			color: var(--head);
+		}
+	}
+	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		.step:is(:hover, :focus-visible) .node::before {
+			scale: 1.45;
+		}
+	}
+
+	@media (max-width: 800px) {
+		.stage {
+			grid-template-columns: minmax(0, 480px);
+			gap: 28px;
+		}
+		.board {
+			width: min(100%, 260px);
+			margin-inline: auto;
+		}
+		.texts {
+			align-items: start;
+		}
+	}
+	@media (max-width: 700px) {
+		#process {
+			--round: 20px;
+		}
+	}
+	/* No room for five names in a row on a phone, so the line stands up: the names run down it,
+	   the icon sits beside them and the words of the current step go underneath. */
+	@media (max-width: 640px) {
+		.proc {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) clamp(104px, 41vw, 200px);
+			align-items: center;
+			column-gap: 8px;
 		}
 		.steps {
-			display: block;
+			grid-template-columns: minmax(0, 1fr);
 		}
-		.step,
-		.step:nth-child(even) {
-			padding-right: 0;
-			padding-left: var(--gap);
+		.step {
+			grid-template-columns: 21px minmax(0, 1fr);
+			justify-items: start;
+			align-content: center;
+			align-items: center;
+			gap: 8px;
+			min-height: 48px;
 		}
-		.step + .step {
-			margin-top: 1.1rem;
+		.name {
+			padding: 0;
+			font-size: 0.875rem;
+			line-height: 1.3;
+			text-align: left;
 		}
-		.node,
-		.step:nth-child(even) .node {
+		.line {
+			top: 24px;
+			bottom: 24px;
+			left: 10px;
 			right: auto;
-			left: var(--x);
-			margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
-			font-size: 0.78rem;
+			width: 1px;
+			height: auto;
 		}
-		.step::before,
-		.step:nth-child(even)::before {
-			right: auto;
-			left: calc(var(--x) + var(--r));
-			width: calc(var(--gap) - var(--x) - var(--r));
+		.fill {
+			transform: scaleY(var(--at, 0));
+			transform-origin: top;
 		}
-		.card {
-			padding: var(--pad) 1.2rem 1.3rem;
+		.stage {
+			display: contents;
+		}
+		/* The icons leave the canvas's sides empty, so those may run past the column. */
+		.board {
+			width: auto;
+			margin-inline: 0;
+			overflow: hidden;
+		}
+		.board canvas {
+			width: 124%;
+			margin-inline: -12%;
+		}
+		.texts,
+		.end {
+			grid-column: 1 / -1;
+		}
+		.texts {
+			margin-top: 32px;
+		}
+		.play {
+			margin-left: 4px;
+		}
+	}
+
+	/* Without JavaScript the names do nothing, so they go and all five texts show. */
+	@media (scripting: none) {
+		.steps,
+		.board {
+			display: none;
+		}
+		.stage {
+			display: grid;
+			grid-template-columns: minmax(0, 640px);
+		}
+		.texts {
+			gap: 40px;
+		}
+		.text {
+			grid-area: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.text.in {
+			animation: none;
 		}
 	}
 </style>
 
 <script>
-	import { gsap } from 'gsap';
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { runProcess } from '../scripts/process';
 
-	gsap.registerPlugin(ScrollTrigger);
-
-	function init() {
-		const line = document.querySelector<HTMLElement>('#process .timeline');
-		if (!line) return;
-
-		const rail = line.querySelector<HTMLElement>('.rail')!;
-		const fill = line.querySelector<HTMLElement>('.fill')!;
-		const steps = [...line.querySelectorAll<HTMLElement>('.step')];
-
-		// The line stops at the last node instead of running on beside the last card. Layout
-		// offsets, so the rise-in transforms don't skew it.
-		const fit = () => {
-			const last = steps[steps.length - 1];
-			const node = last.querySelector<HTMLElement>('.node')!;
-			const end = last.offsetTop + node.offsetTop + node.offsetHeight / 2;
-			const h = Math.max(0, end - rail.offsetTop);
-			rail.style.bottom = 'auto';
-			rail.style.height = `${h}px`;
-			rail.style.setProperty('--rail', `${h}px`);
-		};
-		fit();
-		const resize = new ResizeObserver(() => {
-			fit();
-			ScrollTrigger.refresh();
-		});
-		resize.observe(line);
-
-		// Reduced motion keeps the stylesheet's finished state: line drawn, every step lit.
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			document.addEventListener('astro:before-swap', () => resize.disconnect(), { once: true });
-			return;
-		}
-
-		// Layout offsets, not screen rects, so a step still rising into place lights on time.
-		const paint = (p: number) => {
-			const tip = rail.offsetTop + p * rail.offsetHeight;
-			steps.forEach((step) => {
-				const node = step.querySelector<HTMLElement>('.node')!;
-				step.classList.toggle('lit', step.offsetTop + node.offsetTop + node.offsetHeight / 2 <= tip + 1);
-			});
-		};
-
-		line.classList.add('live');
-		// The tip of the fill rides a fixed line two thirds down the screen.
-		const draw = gsap.fromTo(
-			fill,
-			{ height: '0%' },
-			{
-				height: '100%',
-				ease: 'none',
-				scrollTrigger: {
-					trigger: rail,
-					start: 'top 65%',
-					end: 'bottom 65%',
-					scrub: true,
-					// Drawn once, it stays drawn: the trigger retires at the end.
-					once: true,
-					onUpdate: (self) => paint(self.progress),
-					onRefresh: (self) => paint(self.progress),
-					// A fast scroll past the end can skip the last update.
-					onLeave: () => paint(1),
-				},
-			},
-		);
-		paint(draw.scrollTrigger?.progress ?? 0);
-
+	document.addEventListener('astro:page-load', () => {
+		const proc = document.querySelector<HTMLElement>('#process .proc');
+		if (!proc) return;
+		const stop = runProcess(proc);
+		// Late fonts change the section's height; the reveals further down re-measure.
+		const resize = new ResizeObserver(() => ScrollTrigger.refresh());
+		resize.observe(proc);
 		document.addEventListener(
 			'astro:before-swap',
 			() => {
+				stop();
 				resize.disconnect();
-				draw.scrollTrigger?.kill();
-				draw.kill();
-				gsap.set(fill, { clearProps: 'height' });
-				line.classList.remove('live');
-				steps.forEach((s) => s.classList.remove('lit'));
 			},
 			{ once: true },
 		);
-	}
-
-	document.addEventListener('astro:page-load', init);
+	});
 </script>
