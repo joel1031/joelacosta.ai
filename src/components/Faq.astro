@@ -42,7 +42,7 @@ const schema = {
 <section class="sec band" id="faq">
 	<h2 class="sec-title" data-lines><span data-line>FAQ's</span></h2>
 
-	<div class="faq" data-rise data-spot>
+	<div class="faq" data-rise>
 		{
 			FAQS.map((f, i) => (
 				<div class="item">
@@ -111,7 +111,7 @@ const schema = {
 		letter-spacing: 0.01em;
 		text-align: left;
 		cursor: pointer;
-		transition: color var(--quick), padding var(--hover);
+		transition: color var(--leave), padding var(--open);
 	}
 	/* One line tall, so the icon sits on the first line of a question that wraps. */
 	.icon {
@@ -120,7 +120,7 @@ const schema = {
 		width: var(--icon);
 		height: 1.4em;
 		color: color-mix(in srgb, var(--hue) 45%, var(--muted));
-		transition: color var(--quick), transform var(--hover), filter var(--hover);
+		transition: color var(--leave), transform var(--open);
 	}
 	.icon::before,
 	.icon::after {
@@ -139,27 +139,19 @@ const schema = {
 	@media (hover: hover) and (pointer: fine) {
 		.q button:hover {
 			color: var(--head);
+			transition: color var(--enter), padding var(--open);
 		}
 		.q button:is(:hover, :focus-visible) .icon {
 			color: var(--hue);
-		}
-	}
-	/* The row leans in a little; the button itself stays put. */
-	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-		.q button > span {
-			transition: color var(--quick), transform var(--hover), translate var(--quick);
-		}
-		.q button:is(:hover, :focus-visible) > span {
-			translate: 6px 0;
+			transition: color var(--enter), transform var(--open);
 		}
 	}
 	.q button:focus-visible {
 		color: var(--head);
 	}
-	/* Keyboard ring in the site's greys, held clear of the icon. */
 	.q button:focus-visible {
-		outline: 1px solid rgba(var(--ink), 0.45);
-		outline-offset: 6px;
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
 		border-radius: 12px;
 	}
 	.item.open .q button {
@@ -176,7 +168,7 @@ const schema = {
 	.a {
 		display: grid;
 		grid-template-rows: 1fr;
-		transition: grid-template-rows var(--hover);
+		transition: grid-template-rows var(--open);
 	}
 	/* Folded only when the script that opens it can run, so nothing is lost without it. */
 	@media (scripting: enabled) {
@@ -186,12 +178,13 @@ const schema = {
 		/* Hidden from screen readers while folded; visibility holds until the fold finishes. */
 		.item:not(.open) .clip {
 			visibility: hidden;
+			opacity: 0;
 		}
 	}
 	.clip {
 		overflow: hidden;
 		min-height: 0;
-		transition: visibility var(--hover);
+		transition: visibility var(--open), opacity var(--open);
 	}
 	.a p {
 		max-width: 52em;
@@ -200,6 +193,28 @@ const schema = {
 		color: var(--text);
 		font-size: 1.02rem;
 		line-height: 1.7;
+	}
+
+	@media (min-width: 801px) {
+		.faq {
+			max-width: var(--home-width);
+			margin-top: var(--space-block);
+			--icon: 14px;
+			--gap: 16px;
+			padding: calc(var(--card-pad) - 19px) var(--card-pad);
+			border-radius: 18px;
+		}
+		.q button {
+			padding-block: 1.2rem;
+			font-size: 1rem;
+		}
+		.item.open .q button {
+			padding-bottom: 0.56rem;
+		}
+		.a p {
+			padding-bottom: 1.2rem;
+			font-size: var(--body-size);
+		}
 	}
 
 	@media (max-width: 700px) {
@@ -223,11 +238,6 @@ const schema = {
 </style>
 
 <script>
-	import { gsap } from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-	gsap.registerPlugin(ScrollTrigger);
-
 	// Delegated and registered once, so it survives view-transition swaps without piling up.
 	// Several answers can be open at once; each question only toggles its own.
 	document.addEventListener('click', (e) => {
@@ -238,13 +248,5 @@ const schema = {
 		const open = button.getAttribute('aria-expanded') !== 'true';
 		button.setAttribute('aria-expanded', String(open));
 		item.classList.toggle('open', open);
-		// Without a transition there is no transitionend to wait for.
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) ScrollTrigger.refresh();
-	});
-
-	// The page just got taller or shorter; triggers further down (Book) re-measure once it settles.
-	document.addEventListener('transitionend', (e) => {
-		if (e.propertyName !== 'grid-template-rows' || !(e.target instanceof Element)) return;
-		if (e.target.closest('#faq')) ScrollTrigger.refresh();
 	});
 </script>

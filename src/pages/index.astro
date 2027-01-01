@@ -33,7 +33,7 @@ const description =
 		background: var(--bg);
 		border-radius: 28px 28px 0 0;
 		/* Falls on the dark hero, so it's black whatever the theme. */
-		box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.35);
+		box-shadow: 0 -10px 90px rgba(0, 0, 0, 0.3);
 	}
 	@media (max-width: 700px) {
 		.sheet {
@@ -45,7 +45,7 @@ const description =
 <script>
 	import { reveal } from '../scripts/reveal';
 
-	// Section headings and blocks below Services arrive as they scroll in.
+	// Section headings and blocks arrive as they scroll in.
 	document.addEventListener('astro:page-load', () => {
 		if (!document.querySelector('.hero')) return;
 		const off = reveal();

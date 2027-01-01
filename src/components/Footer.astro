@@ -36,16 +36,28 @@ const PERSONAL = [
 		margin: -0.75em -0.3em;
 		font-size: 0.8125rem;
 		color: var(--muted);
-		--trail: 0.18em;
 	}
-	@media (hover: hover) and (pointer: fine) {
-		a:is(:hover, :focus-visible) {
-			color: var(--head);
-		}
+	a:focus-visible {
+		color: var(--head);
 	}
 	small {
 		font-size: 0.6875rem;
 		color: #7a7a7a;
 		letter-spacing: 0.08em;
+	}
+	@media (min-width: 801px) {
+		footer {
+			margin-top: 0;
+			padding-top: 0;
+			padding-bottom: 2.4em;
+			border-top: 0;
+			gap: 1em;
+		}
+		nav {
+			gap: 1.5em;
+		}
+		small {
+			font-size: 0.8125rem;
+		}
 	}
 </style>

@@ -40,7 +40,7 @@ const PLANS = [
 	<div class="plans">
 		{
 			PLANS.map((p, i) => (
-				<article class:list={['plan', 'lift', { featured: p.featured, filled: p.filled }]} data-rise={String(i * 0.08)}>
+				<article class:list={['plan', { featured: p.featured, filled: p.filled }]} data-rise>
 					<div class="head">
 						<h3>{p.name}</h3>
 						<p class="sub">{p.sub}</p>
@@ -89,16 +89,6 @@ const PLANS = [
 	.featured {
 		border-color: var(--accent);
 		box-shadow: 0 2px 4px rgba(var(--ink), 0.04), 0 28px 56px -24px color-mix(in srgb, var(--accent) 35%, transparent);
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.plan:hover {
-			border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-			box-shadow: 0 2px 4px rgba(var(--ink), 0.04), 0 32px 56px -24px rgba(var(--ink), 0.28);
-		}
-		.featured:hover {
-			border-color: var(--ice);
-			box-shadow: 0 2px 4px rgba(var(--ink), 0.04), 0 36px 64px -24px color-mix(in srgb, var(--accent) 50%, transparent);
-		}
 	}
 	/* Side by side, the cards share rows, so lists and buttons line up whatever each
 	   heading runs to. The framed card stands a little taller than its neighbours. */
@@ -189,6 +179,64 @@ const PLANS = [
 		font-weight: 600;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
+	}
+
+	@media (min-width: 801px) {
+		#pricing {
+			scroll-margin-top: var(--land-margin);
+		}
+		.plans {
+			max-width: var(--home-width);
+			margin-top: var(--space-block);
+			column-gap: var(--space-cards);
+		}
+		.plan {
+			padding: var(--card-pad) clamp(18px, 2vw, 26px);
+			border-width: 1.5px;
+			border-radius: 19px;
+		}
+		.plan h3 {
+			font-size: 0.95rem;
+		}
+		.sub,
+		.plan ul {
+			font-size: var(--body-size);
+		}
+		.plan li {
+			padding-left: 1.75em;
+		}
+		.plan li::before {
+			top: calc(0.75em - 8px);
+			width: 16px;
+			height: 16px;
+		}
+		.plan li::after {
+			left: 5.75px;
+			top: calc(0.75em - 5.5px);
+			width: 3.5px;
+			height: 7px;
+			border-width: 0 1.6px 1.6px 0;
+		}
+		/* As tall as the other section buttons; a longer label wraps rather than spill out. */
+		.go .cta-book {
+			max-width: 100%;
+			padding: 1em 1.4em;
+			font-size: 0.8125rem;
+			letter-spacing: 0.02em;
+			white-space: normal;
+		}
+		.plan ul {
+			margin-top: var(--card-gap);
+		}
+		.go {
+			margin-top: var(--card-pad);
+		}
+	}
+	@media (min-width: 861px) {
+		.featured {
+			margin-block: -11px;
+			padding-block: calc(var(--card-pad) + 11px);
+		}
 	}
 
 	@media (max-width: 860px) {

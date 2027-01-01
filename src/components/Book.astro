@@ -8,7 +8,7 @@ import { CAL_LINK } from '../consts';
 		<span data-line>Book a</span>
 		<span data-line>Discovery Call</span>
 	</h2>
-	<div class="cal" id="cal" data-link={CAL_LINK}></div>
+	<div class="cal" id="cal" data-rise data-link={CAL_LINK}></div>
 </section>
 
 <style>
@@ -22,11 +22,32 @@ import { CAL_LINK } from '../consts';
 		/* Room for the calendar before Cal.com sizes its own frame. */
 		min-height: 700px;
 	}
-	/* Cal.com caps its own width at about 1040px, so on big screens the frame is scaled up
-	   as a whole instead, type included. */
-	@media (min-width: 1200px) {
+	/* On smaller screens the calendar stacks and stands taller. */
+	@media (max-width: 800px) {
 		.cal {
-			zoom: 1.18;
+			min-height: 1051px;
+		}
+	}
+	@media (max-width: 640px) {
+		.cal {
+			min-height: 842px;
+		}
+	}
+	@media (min-width: 801px) {
+		#book .sec-title {
+			max-width: none;
+		}
+		#book .sec-title [data-line] {
+			display: inline-block;
+		}
+		#book {
+			scroll-margin-top: var(--land-margin);
+			padding-bottom: var(--space-section);
+		}
+		.cal {
+			max-width: var(--home-width);
+			margin-top: var(--space-block);
+			min-height: 600px;
 		}
 	}
 </style>

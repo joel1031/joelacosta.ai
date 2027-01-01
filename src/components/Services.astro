@@ -1,6 +1,8 @@
 ---
-// The temple on the left, the three pillars on the right, in the hero's order. Each has
-// one line on how it's served and a small mockup of one of its systems running.
+// The three pillars, one at a time: a list in large type, wired to one panel.
+// The chosen pillar's wire runs into the panel, which shows its picture and its line.
+// Pointing at, focusing or tapping a name chooses it; nothing plays by itself.
+// The behaviour lives in scripts/services.ts.
 import SystemVisual, { type SystemKind } from './SystemVisual.astro';
 
 const SERVICES: { title: string; line: string; kind: SystemKind }[] = [
@@ -19,120 +21,206 @@ const SERVICES: { title: string; line: string; kind: SystemKind }[] = [
 ---
 
 <section class="services" id="about">
-	<h2 class="title">
-		<span class="line" id="svc-line-1">We build the systems that</span>
-		<span class="line" id="svc-line-2">allow your business to run itself.</span>
+	<h2 class="sec-title title" id="svc-title" data-lines>
+		<span data-line>We build the systems that</span>
+		<span data-line>allow your business to run itself.</span>
 	</h2>
 
-	<div class="split">
-		<div class="temple" id="temple-box">
-			<canvas id="temple" aria-hidden="true"></canvas>
-		</div>
-
-		<ul class="list">
+	<div class="stage" data-rise>
+		<div class="names" role="tablist" aria-orientation="vertical" aria-labelledby="svc-title">
 			{
-				SERVICES.map((s) => (
-					<li class="svc lift">
-						<h3>{s.title}</h3>
-						<p>{s.line}</p>
-						<SystemVisual kind={s.kind} />
-					</li>
+				SERVICES.map((s, i) => (
+					<button
+						class="name"
+						type="button"
+						role="tab"
+						id={`svc-${i + 1}`}
+						aria-controls={`svc-view-${i + 1}`}
+						aria-selected={i === 0 ? 'true' : 'false'}
+						tabindex={i === 0 ? 0 : -1}
+					>
+						<span class="words">
+							{s.title.split(' ').map((w) => (
+								<>
+									<span>{w}</span>{' '}
+								</>
+							))}
+						</span>
+						<span class="wire" aria-hidden="true" />
+					</button>
 				))
 			}
-		</ul>
+		</div>
+
+		<div class="panel">
+			{
+				SERVICES.map((s, i) => (
+					<div
+						class:list={['view', i === 0 ? 'on' : 'after']}
+						role="tabpanel"
+						id={`svc-view-${i + 1}`}
+						aria-labelledby={`svc-${i + 1}`}
+					>
+						<h3 class="fallback">{s.title}</h3>
+						<div class="pic">
+							<SystemVisual kind={s.kind} />
+						</div>
+						<p>{s.line}</p>
+					</div>
+				))
+			}
+		</div>
 	</div>
 
-	<div class="act">
+	<div class="act" data-rise>
 		<button class="cta-book" type="button" data-book>Book a Discovery Call</button>
 	</div>
 </section>
 
 <style>
 	.services {
-		scroll-margin-top: 56px;
-		padding-block: 8vh 0;
-		padding-inline: clamp(16px, 5vw, 64px);
+		--hue: var(--accent);
+		--inset: 24px;
+		/* No scroll margin: About lands the sheet at the very top, which brings the bar in. The
+		   space above the heading clears it. */
+		padding: max(8vh, 104px) clamp(16px, 5vw, 64px) 0;
 	}
 	.title {
-		margin: 0 auto;
 		max-width: 34ch;
-		text-align: center;
-		text-wrap: balance;
-		color: var(--head);
+	}
+	.stage {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+		margin-top: 36px;
+	}
+
+	/* ---- The names ---- */
+	.names {
+		display: grid;
+	}
+	.name {
+		-webkit-tap-highlight-color: transparent;
+		display: flex;
+		align-items: center;
+		min-height: 52px;
+		padding: 8px 0;
+		border: 0;
+		background: none;
+		/* Grey, but still readable at this size. */
+		color: #949494;
 		font-family: var(--font-unbounded), sans-serif;
 		font-weight: 700;
-		font-size: clamp(1.6rem, 3vw + 0.4rem, 2.6rem);
-		line-height: 1.05;
-		word-spacing: 0.12em;
+		/* Nine tenths of the heading, so the heading is read first. */
+		font-size: clamp(1.44rem, 2.7vw + 0.36rem, 2.34rem);
+		line-height: 1.06;
+		letter-spacing: -0.01em;
+		text-align: left;
 		text-transform: uppercase;
+		cursor: pointer;
+		transition: color var(--leave);
 	}
-	.line {
+	.words > span {
 		display: block;
+		white-space: nowrap;
 	}
-	.split {
-		max-width: 1360px;
-		margin: 5vh auto 0;
+	.name[aria-selected='true'] {
+		color: var(--head);
+		transition: color var(--enter);
+	}
+	.name:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
+		border-radius: 10px;
+	}
+	.wire {
+		display: none;
+	}
+
+	/* ---- The panel: the hero's dots, faint, clearing toward the middle ---- */
+	.panel {
+		position: relative;
 		display: grid;
-		grid-template-columns: 1fr 1.1fr;
-		gap: clamp(56px, 8vw, 150px);
-		align-items: center;
-	}
-	.temple {
-		width: 100%;
-		aspect-ratio: 1;
-	}
-	.temple canvas {
-		width: 100%;
-		height: 100%;
-		display: block;
-	}
-	.list {
-		--hue: var(--accent);
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 20px;
-	}
-	/* One card per pillar: title, one line, then the mockup, all centred. */
-	.svc {
-		display: grid;
-		justify-items: center;
-		gap: 0.5em;
-		padding: 26px 28px 28px;
+		grid-template-columns: minmax(0, 1fr);
 		border: 1px solid var(--line);
 		border-radius: 16px;
-		background: var(--bg);
-		text-align: center;
+		background: var(--panel);
+		isolation: isolate;
 	}
-	@media (hover: hover) and (pointer: fine) {
-		.svc:hover {
-			border-color: color-mix(in srgb, var(--hue) 60%, var(--line));
-			box-shadow: 0 16px 32px -20px rgba(var(--ink), 0.22);
+	.panel::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background: radial-gradient(circle, rgba(var(--ink), 0.13) 1px, transparent 1.4px) 50% 50% / 16px 16px;
+		-webkit-mask-image: radial-gradient(75% 80% at 50% 55%, transparent 60%, #000 110%);
+		mask-image: radial-gradient(75% 80% at 50% 55%, transparent 60%, #000 110%);
+	}
+	/* All three share one cell, so nothing changes size when they swap. One fades into the
+	   other, with a hint of the direction of the list. */
+	.view {
+		grid-area: 1 / 1;
+		min-width: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr) auto;
+		padding: var(--inset);
+		transition: opacity var(--swap-in), transform var(--swap-in), visibility 0s;
+	}
+	.fallback {
+		display: none;
+	}
+	@media (scripting: enabled) {
+		.view:not(.on) {
+			visibility: hidden;
+			opacity: 0;
+			transform: translateY(-8px);
+			transition: opacity var(--swap-out), transform var(--swap-in), visibility 0s 0.55s;
+		}
+		.view.after {
+			transform: translateY(8px);
 		}
 	}
-	.svc h3 {
-		margin: 0;
-		font-family: var(--font-unbounded), sans-serif;
-		font-weight: 700;
-		font-size: 1.1rem;
-		line-height: 1.3;
-		letter-spacing: 0;
-		text-transform: uppercase;
-		color: var(--head);
+	/* The picture loses its own frame and sits straight on the panel, as large as it fits.
+	   Its drawing fills 200 by 88 of a 250 by 100 canvas, so the canvas may run past. */
+	.pic {
+		grid-row: 2;
+		position: relative;
+		container-type: size;
+		min-width: 0;
+		aspect-ratio: 200 / 88;
 	}
-	.svc p {
-		margin: 0;
-		max-width: 30em;
+	.pic :global(.sys) {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		translate: -50% -50%;
+		width: min(125cqw, 284cqh);
+		border: 0;
+		background: none;
+		overflow: visible;
+	}
+	.pic :global(.sys svg) {
+		overflow: visible;
+	}
+	/* Hairlines drawn for a small tile, thinned for a large one. */
+	.pic :global(:is(.pn, .card, .ln.thin)) {
+		stroke-width: 0.6;
+	}
+	.pic :global(:is(.ln:not(.thin), .ic, .ring)) {
+		stroke-width: 0.85;
+	}
+	.view p {
+		grid-row: 3;
+		margin: 20px 0 0;
 		color: var(--text);
 		font-size: 1.05rem;
 		line-height: 1.5;
+		text-align: center;
+		text-wrap: balance;
 	}
-	.svc :global(.sys) {
-		width: 100%;
-		max-width: 420px;
-		margin-top: 0.8em;
-	}
+
 	.act {
 		margin-top: 3em;
 		text-align: center;
@@ -142,114 +230,149 @@ const SERVICES: { title: string; line: string; kind: SystemKind }[] = [
 		font-size: 1.1rem;
 	}
 
-	/* Below 900px the two columns stack: the temple, then the three pillars. */
-	@media (max-width: 900px) {
-		.split {
-			grid-template-columns: 1fr;
-			max-width: 560px;
-			gap: 3em;
+	@media (hover: hover) and (pointer: fine) {
+		.name:hover {
+			color: var(--head);
+			transition: color var(--enter);
 		}
-		.temple {
-			aspect-ratio: 4 / 3;
+	}
+
+	/* Desktop: the shared spacing, and the names beside the panel. The heading, the panel and
+	   the button sit on one screen with room around them. */
+	@media (min-width: 801px) {
+		.services {
+			--inset: var(--card-pad);
+			padding: calc(var(--bar-h) + var(--land)) var(--gutter) clamp(54px, 8vh, 72px);
+		}
+		.stage {
+			max-width: var(--home-width);
+			/* What is left of the screen under the heading, within limits. */
+			height: clamp(300px, min(100svh - 320px, 54vw), 432px);
+			margin: var(--space-block) auto 0;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+			gap: 0;
+		}
+		.names {
+			grid-template-rows: repeat(3, minmax(0, 1fr));
+		}
+		.name {
+			padding: 0;
+			font-size: clamp(1.45rem, 2.6vw, 1.875rem);
+		}
+		/* The wire from the chosen name to the panel, in the line style of the pictures. */
+		.wire {
+			position: relative;
+			display: block;
+			flex: 1;
+			height: 1.5px;
+			margin-left: 19px;
+			background: var(--accent);
+			transform: scaleX(0);
+			transform-origin: right;
+			transition: transform var(--swap-out);
+		}
+		.name[aria-selected='true'] .wire {
+			transform: none;
+			transform-origin: left;
+			transition: transform var(--swap-in);
+		}
+		.names {
+			position: relative;
+			z-index: 1;
+		}
+		/* The socket where it lands, on the panel's edge. */
+		.name {
+			position: relative;
+		}
+		.name::after {
+			content: '';
+			position: absolute;
+			right: -5px;
+			top: 50%;
+			box-sizing: border-box;
+			width: 10px;
+			height: 10px;
+			margin-top: -5px;
+			border: 1.5px solid var(--faint);
+			border-radius: 50%;
+			background: var(--bg);
+			transition: border-color var(--swap-out), background-color var(--swap-out);
+		}
+		.name[aria-selected='true']::after {
+			border-color: var(--accent);
+			background: var(--accent);
+			transition-delay: 0.15s;
+		}
+		.panel {
+			border-radius: 13px;
+		}
+		.panel::before {
+			background-size: 13px 13px;
+		}
+		.pic {
+			aspect-ratio: auto;
+		}
+		.view p {
+			/* Always room for two lines, so the picture sits at the same height for all three. */
+			display: grid;
+			align-content: center;
+			min-height: 3em;
+			margin-top: var(--card-gap);
+			font-size: var(--body-size);
+		}
+		.act {
+			margin-top: calc(var(--space-block) - 4px);
+		}
+		.act .cta-book {
+			font-size: var(--button-size);
+		}
+	}
+
+	/* Without JavaScript the names do nothing, so they go and all three show. */
+	@media (scripting: none) {
+		.names {
+			display: none;
+		}
+		.stage {
+			display: block;
+			height: auto;
+			max-width: 640px;
+			margin-inline: auto;
+		}
+		.view {
+			grid-area: auto;
+		}
+		.pic {
+			aspect-ratio: 200 / 88;
+		}
+		.fallback {
+			display: block;
+			margin: 0 0 20px;
+			text-align: center;
+			text-transform: uppercase;
+			font-family: var(--font-unbounded), sans-serif;
+			font-weight: 700;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.view,
+		.view:not(.on),
+		.name,
+		.name::after,
+		.wire,
+		.name[aria-selected='true'] .wire {
+			transition: none;
 		}
 	}
 </style>
 
 <script>
-	import { gsap } from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
-	import { makeTemple } from '../scripts/temple';
+	import { runServices } from '../scripts/services';
 
-	gsap.registerPlugin(ScrollTrigger);
-
-	function init() {
-		const box = document.querySelector<HTMLElement>('#temple-box');
-		const canvas = document.querySelector<HTMLCanvasElement>('#temple');
-		const section = document.querySelector<HTMLElement>('.services');
-		if (!box || !canvas || !section) return;
-
-		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const temple = makeTemple(canvas, box, { still, ink: document.documentElement.dataset.theme === 'light' });
-		const cleanups: (() => void)[] = [temple.destroy];
-
-		if (!still) {
-			// The heading arrives a line at a time, each blurring in from big to small. Once
-			// in, it stays: `once` retires the trigger, so scrolling back up never replays it.
-			const line = (el: string, start: string, end: string) => {
-				const t = gsap.fromTo(
-					el,
-					{ opacity: 0, scale: 1.45, filter: 'blur(14px)' },
-					{
-						opacity: 1,
-						scale: 1,
-						filter: 'blur(0px)',
-						ease: 'none',
-						scrollTrigger: { trigger: section, start, end, scrub: true, once: true },
-					},
-				);
-				cleanups.push(() => {
-					t.scrollTrigger?.kill();
-					t.kill();
-				});
-			};
-			line('#svc-line-1', 'top 95%', 'top 55%');
-			line('#svc-line-2', 'top 75%', 'top 35%');
-
-			// The temple builds with scroll; each system appears as its column finishes.
-			const items = [...section.querySelectorAll<HTMLElement>('.svc')];
-			const reveal = (b: number) => {
-				items.forEach((el, i) => {
-					const k = Math.min(1, Math.max(0, (b - (0.36 + i * 0.12)) / 0.14));
-					el.style.opacity = String(k);
-					el.style.transform = `translateY(${(1 - k) * 16}px)`;
-					el.style.filter = k < 1 ? `blur(${(1 - k) * 6}px)` : '';
-				});
-			};
-			reveal(0);
-			const at = (p: number) => {
-				temple.setBuild(p);
-				reveal(p);
-			};
-			const st = ScrollTrigger.create({
-				trigger: box,
-				start: 'top 90%',
-				end: 'bottom 75%',
-				once: true,
-				onUpdate: (self) => at(self.progress),
-				// Scrolling past the end quickly can skip the last update, which would leave
-				// the roof off the temple. Built once, it stays built.
-				onLeave: () => at(1),
-			});
-			cleanups.push(() => st.kill());
-
-			// The mockups loop only while they are on screen.
-			const io = new IntersectionObserver(
-				(entries) => entries.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)),
-				{ threshold: 0.3 },
-			);
-			section.querySelectorAll('.sys').forEach((el) => io.observe(el));
-			cleanups.push(() => io.disconnect());
-
-			const cta = section.querySelector('.act');
-			const act = gsap.fromTo(
-				cta,
-				{ opacity: 0, filter: 'blur(8px)' },
-				{
-					opacity: 1,
-					filter: 'blur(0px)',
-					duration: 0.6,
-					ease: 'power2.out',
-					scrollTrigger: { trigger: cta, start: 'top 98%', once: true },
-				},
-			);
-			cleanups.push(() => {
-				act.scrollTrigger?.kill();
-				act.kill();
-			});
-		}
-
-		document.addEventListener('astro:before-swap', () => cleanups.forEach((fn) => fn()), { once: true });
-	}
-
-	document.addEventListener('astro:page-load', init);
+	document.addEventListener('astro:page-load', () => {
+		const stage = document.querySelector<HTMLElement>('#about .stage');
+		if (!stage) return;
+		document.addEventListener('astro:before-swap', runServices(stage), { once: true });
+	});
 </script>

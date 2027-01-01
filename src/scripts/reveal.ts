@@ -1,72 +1,77 @@
 /*
-  Shared scroll reveals for the homepage sections below Services.
+  How every homepage section arrives: `[data-lines]` headings and `[data-rise]` blocks fade in
+  with a very small rise, once, as they come onto the screen. Within a section they follow
+  each other closely, heading first. The look and the timings are in global.css (`.rise`).
 
-  - `[data-lines]` headings: each `[data-line]` child blurs in from big to small, tied to
-    scroll position, a line at a time (the same motion as the About heading). Once in, it stays.
-  - `[data-rise]` elements: fade and rise once, the first time they come into view. An
-    optional value staggers them, in seconds: `data-rise="0.12"`.
-
-  Hidden states are set here, not in CSS, so nothing stays invisible without JavaScript.
-  Returns a teardown for `astro:before-swap`.
+  The faster the page moves, the further ahead this looks, so a section is never seen empty; a
+  jump shows what it lands on at once. The hidden state is set here, not in CSS, so nothing
+  stays invisible without JavaScript. Returns a teardown for `astro:before-swap`.
 */
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ms } from './motion';
 
-gsap.registerPlugin(ScrollTrigger);
+/** How far ahead to look, in ms of scrolling at the present speed, and at most, in screens. */
+const AHEAD = 600;
+const FURTHEST = 3;
+/** Blocks this close in height, in px, belong to one row and arrive together. */
+const ROW = 40;
 
 export function reveal(root: ParentNode = document): () => void {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
-	const tweens: gsap.core.Tween[] = [];
+	const step = ms('--t-stagger');
+	const off = new AbortController();
+	/** When the next block of each section may start. */
+	const turn = new Map<Element | null, number>();
+	let waiting = [...root.querySelectorAll<HTMLElement>('[data-lines], [data-rise]')].filter(
+		// What is on screen already stays as it is.
+		(el) => el.getBoundingClientRect().top > innerHeight,
+	);
+	waiting.forEach((el) => el.classList.add('rise'));
+	let y = scrollY;
+	let then = performance.now();
+	let raf = 0;
 
-	root.querySelectorAll<HTMLElement>('[data-lines]').forEach((heading) => {
-		const trigger = heading.closest('section') ?? heading;
-		heading.querySelectorAll<HTMLElement>('[data-line]').forEach((line, i) => {
-			tweens.push(
-				gsap.fromTo(
-					line,
-					{ opacity: 0, scale: 1.45, filter: 'blur(14px)' },
-					{
-						opacity: 1,
-						scale: 1,
-						filter: 'blur(0px)',
-						ease: 'none',
-						scrollTrigger: {
-							trigger,
-							start: `top ${95 - i * 20}%`,
-							end: `top ${55 - i * 20}%`,
-							scrub: true,
-							// Plays once; scrolling back up never replays it.
-							once: true,
-						},
-					},
-				),
-			);
+	const done = (el: HTMLElement) => {
+		el.classList.remove('rise', 'in');
+		el.style.removeProperty('--wait');
+	};
+
+	function check() {
+		raf = 0;
+		const now = performance.now();
+		const moved = scrollY - y;
+		const jumped = Math.abs(moved) > innerHeight * 0.9;
+		const ahead = Math.min(innerHeight * FURTHEST, (Math.max(0, moved) / Math.max(16, now - then)) * AHEAD);
+		y = scrollY;
+		then = now;
+		const tops = waiting.map((el) => el.getBoundingClientRect().top);
+		const line = Math.max(-Infinity, ...tops.filter((t) => t < innerHeight * 0.97 + ahead)) + ROW;
+		const due = waiting.filter((_, i) => tops[i] < line);
+		if (!due.length) return;
+		waiting = waiting.filter((el) => !due.includes(el));
+		due.forEach((el) => {
+			if (jumped) return done(el);
+			const section = el.closest('section');
+			// At speed nothing waits its turn.
+			const at = ahead > innerHeight ? now : Math.max(now, turn.get(section) ?? 0);
+			turn.set(section, at + step);
+			el.style.setProperty('--wait', `${Math.round(at - now)}ms`);
+			el.classList.add('in');
+			el.addEventListener('transitionend', (e) => e.target === el && e.propertyName === 'opacity' && done(el), {
+				signal: off.signal,
+			});
 		});
-	});
+		if (!waiting.length) stop.abort();
+	}
 
-	root.querySelectorAll<HTMLElement>('[data-rise]').forEach((el) => {
-		tweens.push(
-			gsap.fromTo(
-				el,
-				{ opacity: 0, y: 16, filter: 'blur(6px)' },
-				{
-					opacity: 1,
-					y: 0,
-					filter: 'blur(0px)',
-					duration: 0.7,
-					delay: Number(el.dataset.rise) || 0,
-					ease: 'power2.out',
-					clearProps: 'filter,transform',
-					scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-				},
-			),
-		);
-	});
+	const stop = new AbortController();
+	const soon = () => (raf ||= requestAnimationFrame(check));
+	addEventListener('scroll', soon, { passive: true, signal: stop.signal });
+	addEventListener('resize', soon, { signal: stop.signal });
 
-	return () =>
-		tweens.forEach((t) => {
-			t.scrollTrigger?.kill();
-			t.kill();
-		});
+	return () => {
+		stop.abort();
+		off.abort();
+		cancelAnimationFrame(raf);
+	};
 }

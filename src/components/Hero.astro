@@ -114,11 +114,11 @@ const sources = photos.map((p) => p.src);
 		/* Holds up over the brightest photos. */
 		text-shadow: 0 1px 10px rgba(var(--shade), 0.9), 0 0 3px rgba(var(--shade), 0.7);
 	}
-	@media (hover: hover) and (pointer: fine) {
-		.w:is(:hover, :focus-visible) {
-			color: var(--head);
-			text-shadow: var(--glow);
-		}
+	.w:is(:hover, :focus-visible) {
+		text-shadow: none;
+	}
+	.w:focus-visible {
+		color: var(--head);
 	}
 
 	.copy {
@@ -155,9 +155,10 @@ const sources = photos.map((p) => p.src);
 		text-transform: uppercase;
 		white-space: nowrap;
 		text-shadow: 0 1px 18px rgba(var(--shade), 0.55);
-		transition: text-shadow var(--hover);
+		transition: text-shadow var(--leave);
 	}
 	.h:hover {
+		transition: text-shadow var(--enter);
 		text-shadow: 0 0 16px rgba(var(--ink), 0.3);
 	}
 	/* The one blue, as on the link-preview card. */
@@ -224,6 +225,35 @@ const sources = photos.map((p) => p.src);
 		}
 		.pillars .sep {
 			display: none;
+		}
+	}
+
+	/* Desktop: the words and the button at the size of the sections below. */
+	@media (min-width: 801px) {
+		.hero-nav {
+			gap: 1.8em;
+			padding-block: calc(18px + env(safe-area-inset-top, 0px)) 18px;
+			font-size: 0.875rem;
+		}
+		.hero-nav .cta-book {
+			font-size: var(--button-size);
+		}
+		.llc {
+			margin-bottom: 1.2em;
+			font-size: 0.8125rem;
+		}
+		.h {
+			font-size: clamp(1.6rem, 5.12vw, 4.48rem);
+		}
+		.pillars {
+			max-width: 37em;
+			margin-top: 1.04em;
+		}
+		.pillars li {
+			font-size: clamp(1rem, 1.24vw, 1.08rem);
+		}
+		.hero-cta {
+			font-size: var(--button-size);
 		}
 	}
 
@@ -300,7 +330,7 @@ const sources = photos.map((p) => p.src);
 				);
 			cleanups.push(() => tl.kill());
 
-			// Scrolling on: the hero drifts up and blurs away as the page slides over it. The
+			// Scrolling on: the hero drifts up a little and fades as the page slides over it. The
 			// page, not the hero, is the trigger: the hero is stuck in place, so its own position
 			// never changes with scroll. Explicit start values: a plain .to() records whatever
 			// the copy looks like when it first runs, and on a page opened part-way down that is
@@ -309,12 +339,12 @@ const sources = photos.map((p) => p.src);
 			const out = gsap
 				.timeline({
 					defaults: { ease: 'none' },
-					scrollTrigger: { trigger: sheet, start: 'top bottom', end: 'top top', scrub: true },
+					scrollTrigger: { trigger: sheet, start: 'top bottom', end: 'top 25%', scrub: true },
 				})
 				.fromTo(
 					'#hero-copy',
-					{ y: 0, opacity: 1, filter: 'blur(0px)' },
-					{ y: -90, opacity: 0, filter: 'blur(12px)', immediateRender: false },
+					{ y: 0, opacity: 1 },
+					{ y: -48, opacity: 0, immediateRender: false },
 					0,
 				);
 			cleanups.push(() => {

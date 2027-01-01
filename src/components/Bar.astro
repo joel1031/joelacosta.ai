@@ -57,26 +57,15 @@ const LINKS = [
 		-webkit-backdrop-filter: blur(12px);
 		border-bottom: 1px solid var(--line);
 		opacity: 0;
-		transform: translateY(-100%);
+		transform: translateY(-12px);
 		pointer-events: none;
-		transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease),
-			background-color 0.2s ease;
-	}
-	/* Turns solid at once and eases back to see-through; a change of colour never fades. */
-	.bar.solid {
-		background: rgb(var(--veil));
-	}
-	.bar.solid,
-	.bar.swap {
-		transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease);
-	}
-	.bar.swap :global(*) {
-		transition: none !important;
+		transition: opacity var(--swap-out), transform var(--swap-out);
 	}
 	.bar.on {
 		opacity: 1;
 		transform: none;
 		pointer-events: auto;
+		transition: opacity var(--swap-in), transform var(--swap-in);
 	}
 	.bar-spacer {
 		height: calc(57px + env(safe-area-inset-top, 0px));
@@ -94,7 +83,7 @@ const LINKS = [
 		height: 44px;
 		margin-block: -10px;
 		color: var(--fg);
-		transition: filter var(--quick), color var(--quick);
+		transition: filter var(--leave), color var(--leave);
 	}
 	.mark {
 		width: 26px;
@@ -110,13 +99,14 @@ const LINKS = [
 	.w {
 		color: var(--text);
 	}
+	.w:focus-visible {
+		color: var(--head);
+	}
 	@media (hover: hover) and (pointer: fine) {
-		.w:is(:hover, :focus-visible) {
-			color: var(--head);
-		}
 		.brand:is(:hover, :focus-visible) {
 			color: var(--head);
 			filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent));
+			transition: filter var(--enter), color var(--enter);
 		}
 	}
 	/* The section links need the room on either side of the centred mark; below that they
@@ -139,6 +129,28 @@ const LINKS = [
 		.links .cta-book {
 			padding: 0.65em 1.3em;
 			font-size: 0.85rem;
+		}
+	}
+	/* Desktop: the size of the sections below; its height is --bar-h in global.css. */
+	@media (min-width: 801px) {
+		.bar {
+			padding-block: calc(10px + env(safe-area-inset-top, 0px)) 10px;
+			font-size: 0.875rem;
+		}
+		.brand {
+			width: 36px;
+			height: 36px;
+			margin-block: -8px;
+		}
+		.mark {
+			width: 21px;
+			height: 21px;
+		}
+		.links {
+			gap: 1.8em;
+		}
+		.links .cta-book {
+			font-size: var(--button-size);
 		}
 	}
 	@media (max-width: 480px) {
@@ -171,27 +183,8 @@ const LINKS = [
 		// as grey. The hero is stuck in place, so the page sliding over it (`.sheet`) is what
 		// is measured; its top reaching the top of the screen means the hero is gone.
 		const sheet = document.querySelector('.sheet');
-		// Same over the dark process section, so the bar goes dark with it. It changes in one step,
-		// once the band's rounded corners are out of sight behind it, and is solid around that
-		// moment, so neither colour ever shows through the other as grey.
-		const band = document.querySelector<HTMLElement>('#process');
 		const check = () => {
 			bar.classList.toggle('on', (sheet?.getBoundingClientRect().top ?? 0) <= 0);
-			if (!band) return;
-			const { top, bottom } = band.getBoundingClientRect();
-			const round = parseFloat(getComputedStyle(band).borderTopLeftRadius);
-			const h = bar.offsetHeight;
-			const near = (from: number, to: number) => from < h + 120 && to > -120;
-			bar.classList.toggle('solid', near(top, top + round) || near(bottom - round, bottom));
-			const dark = top + round <= h && bottom > h;
-			if (dark === (bar.dataset.theme === 'dark')) return;
-			bar.classList.add('swap');
-			if (dark) bar.dataset.theme = 'dark';
-			else delete bar.dataset.theme;
-			// Settle the new colours before transitions come back, or they would fade through grey.
-			bar.querySelectorAll('*').forEach((el) => getComputedStyle(el).color);
-			void bar.offsetHeight;
-			bar.classList.remove('swap');
 		};
 		check();
 		const off = new AbortController();

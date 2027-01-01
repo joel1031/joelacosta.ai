@@ -5,6 +5,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Bar from '../components/Bar.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import '../styles/hover-light.css';
 
 interface Props {
 	title?: string;
@@ -38,6 +39,9 @@ const {
 		<slot />
 		{footer && <Footer />}
 		<script>
+			import '../scripts/hover-light';
+		</script>
+		<script>
 			import { CAL_LINK } from '../consts';
 			import { openCal } from '../scripts/cal';
 
@@ -51,9 +55,9 @@ const {
 			});
 		</script>
 		<script is:inline>
-			// Links to a section of the page you are already on glide there rather than jump.
-			// Per click, never page-wide: a page-wide smooth scroll fights the scroll-driven
-			// animations. Capture phase, so it runs before the client router sees the click.
+			// Links to a section of the page you are on glide there, with a gentle start and stop.
+			// Per click only: ordinary scrolling is never touched, and the first sign of it ends the
+			// glide. Capture phase, so it runs before the client router sees the click.
 			document.addEventListener(
 				'click',
 				function (e) {
@@ -64,8 +68,29 @@ const {
 					var target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
 					if (!target) return;
 					e.preventDefault();
-					var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-					target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+					if (matchMedia('(prefers-reduced-motion: reduce)').matches) return target.scrollIntoView();
+					var from = scrollY;
+					// Asked again on every frame, in case the page grows on the way.
+					var goal = function () {
+						var top = target.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(target).scrollMarginTop);
+						return Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
+					};
+					var time = Math.min(1300, 650 + Math.abs(goal() - from) * 0.16);
+					var start = 0;
+					var off = new AbortController();
+					['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+						addEventListener(type, function () { off.abort(); }, { passive: true, signal: off.signal });
+					});
+					document.addEventListener('astro:before-swap', function () { off.abort(); }, { signal: off.signal });
+					requestAnimationFrame(function step(now) {
+						if (off.signal.aborted) return;
+						start = start || now;
+						var p = Math.min(1, (now - start) / time);
+						var eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
+						scrollTo({ top: from + (goal() - from) * eased, behavior: 'instant' });
+						if (p < 1) requestAnimationFrame(step);
+						else off.abort();
+					});
 				},
 				true,
 			);
@@ -101,13 +126,6 @@ const {
 				document.addEventListener('pointermove', (e) => {
 					x = e.clientX;
 					y = e.clientY;
-					// The card under the pointer lights where the pointer is (see [data-spot]).
-					const spot = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-spot]') : null;
-					if (spot) {
-						const r = spot.getBoundingClientRect();
-						spot.style.setProperty('--mx', `${x - r.left}px`);
-						spot.style.setProperty('--my', `${y - r.top}px`);
-					}
 					if (light) light.classList.add('on');
 					if (!running) {
 						running = true;

@@ -16,8 +16,24 @@
 	/* Hovers ease in and out; presses ease in. */
 	--hover: 0.5s cubic-bezier(0.65, 0, 0.35, 1);
 	--press: 0.35s cubic-bezier(0.4, 0, 1, 1);
-	/* The mouse and keyboard answer on buttons, cards, questions and links. */
-	--quick: 0.2s ease-out;
+
+	/* The homepage's one set of timings, also read by scripts/motion.ts. Everything that answers
+	   the mouse comes in softly and leaves more slowly: `--leave` on the element at rest,
+	   `--enter` on its hover. */
+	--soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+	--even: cubic-bezier(0.45, 0.05, 0.25, 1);
+	--t-in: 0.28s;
+	--t-out: 0.6s;
+	--enter: var(--t-in) var(--soft);
+	--leave: var(--t-out) var(--even);
+	/* One thing taking another's place, and an answer opening. */
+	--swap-in: 0.55s var(--soft);
+	--swap-out: 0.28s var(--even);
+	--open: 0.55s var(--even);
+	/* A section arriving: how long, how far, and how close behind each other its parts come. */
+	--reveal: 0.8s var(--soft);
+	--rise: 14px;
+	--t-stagger: 0.09s;
 }
 
 /* Colour. Dark is the default; any element can also ask for it with data-theme="dark",
@@ -297,31 +313,6 @@ p {
 	}
 }
 
-/* Cards that light up under the pointer, in their own hue (`--hue`, the accent by default).
-   Layout.astro feeds the pointer position in as --mx / --my. Laptops only. */
-[data-spot] {
-	position: relative;
-}
-[data-spot]::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	border-radius: inherit;
-	pointer-events: none;
-	opacity: 0;
-	background: radial-gradient(
-		380px circle at var(--mx, 50%) var(--my, 50%),
-		color-mix(in srgb, var(--hue, var(--accent)) 8%, transparent),
-		transparent 65%
-	);
-	transition: opacity var(--hover);
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-	[data-spot]:hover::after {
-		opacity: 1;
-	}
-}
-
 /* The small-screen menu: a two-line button in the bar and the hero, and one full-screen
    drawer (Bar.astro) that either opens. `menu-open` sits on <body>, which every page
    swap replaces, so a navigation always closes it. */
@@ -374,9 +365,10 @@ body.menu-open .drawer {
 	font-weight: 700;
 	font-size: clamp(1.4rem, 6vw, 2rem);
 	text-transform: uppercase;
-	transition: color var(--hover), text-shadow var(--hover);
+	transition: color var(--leave), text-shadow var(--leave);
 }
 .drawer a:hover {
+	transition: color var(--enter), text-shadow var(--enter);
 	text-shadow: var(--glow);
 }
 .drawer .cta-book {
@@ -398,18 +390,30 @@ body.menu-open .drawer {
 	transform: translateY(-3.25px) rotate(-45deg);
 }
 
+/* A heading or block on its way in (scripts/reveal.ts puts these on and takes them off). */
+.rise {
+	opacity: 0;
+	translate: 0 var(--rise);
+}
+.rise.in {
+	opacity: 1;
+	translate: 0 0;
+	transition: opacity var(--reveal) var(--wait, 0s), translate var(--reveal) var(--wait, 0s);
+}
+
 /* Homepage sections below the hero share one rhythm and one heading style. */
 .sec {
 	padding: 14vh clamp(16px, 5vw, 64px) 0;
 }
-/* The FAQ sits on a band: the panel grey under a faint field of the hero's dots,
-   which thin out toward the band's edges so it never reads as a hard stripe. */
+/* The FAQ sits on a band: the panel grey under a faint field of the hero's dots. Both melt into
+   the white above and below, so it never reads as a hard stripe. */
 .band {
 	position: relative;
 	isolation: isolate;
 	margin-top: 10vh;
 	padding-bottom: 14vh;
-	background: var(--panel);
+	--melt: clamp(90px, 18vh, 170px);
+	background: linear-gradient(var(--bg), var(--panel) var(--melt), var(--panel) calc(100% - var(--melt)), var(--bg));
 }
 .band::before {
 	content: '';
@@ -421,7 +425,42 @@ body.menu-open .drawer {
 	mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
 	pointer-events: none;
 }
-/* Headings start their reveal scaled up; clipped so that never widens the page on a phone. */
+/* Desktop spacing for every homepage section, defined once. Sections are told apart by white
+   space alone; smaller laptops scale it down with the screen's height. */
+@media (min-width: 801px) {
+	:root {
+		--bar-h: 66px;
+		/* Above and below each section. */
+		--space-section: clamp(74px, 10.8vh, 92px);
+		/* Heading to content, and content to the button. */
+		--space-block: clamp(40px, 6.6vh, 56px);
+		--space-cards: clamp(16px, 3.2vh, 26px);
+		--card-pad: clamp(22px, 4vh, 32px);
+		--card-gap: clamp(13px, 2.4vh, 19px);
+		/* One content width and one side margin, so the sections' edges line up. */
+		--home-width: 960px;
+		--gutter: clamp(24px, 5vw, 64px);
+		/* Type: section headings, body copy (never under 15px) and the section buttons. */
+		--title-size: clamp(1.6rem, 2.4vw + 0.32rem, 2.08rem);
+		--body-size: 0.95rem;
+		--button-size: 0.88rem;
+		/* A menu link stops with the heading this far under the bar. */
+		--land: 30px;
+		--land-margin: calc(var(--bar-h) + var(--land) - var(--space-section));
+	}
+	.sec {
+		padding: var(--space-section) var(--gutter);
+	}
+	.band {
+		margin-top: 0;
+		padding-bottom: var(--space-section);
+	}
+	#faq,
+	.sec#book {
+		scroll-margin-top: var(--land-margin);
+	}
+}
+/* Nothing inside a section may widen the page on a phone. */
 .sec,
 #about {
 	overflow-x: clip;
@@ -434,7 +473,7 @@ body.menu-open .drawer {
 	color: var(--head);
 	font-family: var(--font-unbounded), sans-serif;
 	font-weight: 700;
-	font-size: clamp(1.6rem, 3vw + 0.4rem, 2.6rem);
+	font-size: var(--title-size, clamp(1.6rem, 3vw + 0.4rem, 2.6rem));
 	line-height: 1.05;
 	letter-spacing: 0;
 	word-spacing: 0.12em;
@@ -474,7 +513,7 @@ body.menu-open .drawer {
 	cursor: pointer;
 	white-space: nowrap;
 	box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 0 8px rgba(var(--ink), 0.05);
-	transition: box-shadow var(--hover), color var(--hover), border-color var(--quick), background-color var(--quick), translate var(--quick);
+	transition: border-color var(--enter), color var(--enter);
 }
 /* A bright segment runs the frame, drawn as a conic gradient in the border area only. */
 .cta-book::before {
@@ -504,67 +543,28 @@ body.menu-open .drawer {
 }
 .cta-book:focus-visible {
 	outline: 2px solid var(--accent);
-	outline-offset: 3px;
+	outline-offset: 4px;
 }
-/* The one hover for every button: a blue edge, a touch of blue inside, a small lift. */
-@media (hover: hover) and (pointer: fine) {
-	.cta-book:is(:hover, :focus-visible) {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 20%, var(--cta-bg));
-	}
-}
-/* Whatever lifts also holds on to the mouse a few pixels all round, corners included, so it
-   never slides out from under it, drops and lifts again. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-	.cta-book:is(:hover, :focus-visible) {
-		translate: 0 -2px;
-	}
-	.cta-book:hover::after,
-	.lift:hover::before {
-		content: '';
-		position: absolute;
-		inset: -9px;
-		border-radius: 999px;
-	}
-	/* Behind the card's own words and button. */
-	.lift:hover::before {
-		z-index: -1;
-		border-radius: 30px;
-	}
-	/* Important, because GSAP leaves an inline `translate: none` on what it has revealed. */
-	.lift:hover {
-		translate: 0 -4px !important;
-	}
-}
-/* Cards that lift a little under the mouse; each brings its own edge colour. */
-.lift {
-	position: relative;
-	transition: translate var(--quick), border-color var(--quick), box-shadow var(--quick);
-}
-/* Text links: a thin line draws in underneath. `--trail` is letter-spacing to leave uncovered. */
+/* Text links: only their colour changes (see hover-light.css). */
 .underline {
-	background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat content-box;
-	transition: color var(--quick), text-shadow var(--quick), background-size var(--quick);
+	transition: color var(--leave), text-shadow var(--leave);
 }
 @media (hover: hover) and (pointer: fine) {
-	.underline:is(:hover, :focus-visible) {
-		color: var(--head);
-		text-shadow: var(--glow);
-		background-size: calc(100% - var(--trail, 0px)) 1px;
+	:root .underline:hover {
+		color: var(--hl);
+		transition: color var(--enter), text-shadow var(--enter);
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	.underline {
-		transition: color var(--quick);
-	}
+.underline:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+	border-radius: 4px;
 }
 .cta-book:active {
-	translate: none;
 	color: #bdbdbd;
 	border-color: #7a7a7a;
 	box-shadow: 0 0 6px rgba(255, 255, 255, 0.08);
 	text-shadow: none;
-	transition: var(--press);
 }
 @media (prefers-reduced-motion: reduce) {
 	.cta-book::before {

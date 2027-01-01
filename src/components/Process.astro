@@ -26,15 +26,14 @@ const STEPS = [
 ];
 ---
 
-<!-- The hero's black again, for one section. It comes in under the same rounded edge the white
-     page has where it slides over the hero, and the white closes over it the same way. -->
-<section class="sec" id="process" data-theme="dark">
+<!-- White like the page around it; space alone marks it off. -->
+<section class="sec" id="process">
 	<h2 class="sec-title" data-lines>
 		<span data-line>Our Proven</span>
 		<span data-line>Process</span>
 	</h2>
 
-	<div class="proc">
+	<div class="proc" data-rise>
 		<div class="steps" role="tablist" aria-label="Our process">
 			{
 				STEPS.map((s, i) => (
@@ -89,25 +88,11 @@ const STEPS = [
 
 <style>
 	#process {
-		--round: 28px;
-		--edge: #3a3a3a;
-		/* Colour changes on the line: quick enough to keep up with the words. */
-		--swap: 0.2s ease;
+		--edge: #dcdfe4;
 		position: relative;
-		margin-top: 14vh;
-		padding-bottom: calc(14vh + var(--round));
-		border-radius: var(--round) var(--round) 0 0;
+		padding-block: 14vh 0;
 		background: var(--bg);
 		color: var(--fg);
-	}
-	/* The white page coming back over the black. */
-	#process::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		height: var(--round);
-		border-radius: var(--round) var(--round) 0 0;
-		background: #fff;
 	}
 	.proc {
 		max-width: 1120px;
@@ -127,7 +112,7 @@ const STEPS = [
 	.step:focus-visible,
 	.text:focus-visible,
 	.play:focus-visible {
-		outline: 2px solid var(--ice);
+		outline: 2px solid var(--accent);
 		outline-offset: 4px;
 		border-radius: 10px;
 	}
@@ -153,15 +138,15 @@ const STEPS = [
 		width: 21px;
 		height: 21px;
 	}
-	/* Ringed in the page's black, so the line stops just short of each dot. */
+	/* Ringed in the page's white, so the line stops just short of each dot. */
 	.node::before {
 		content: '';
 		width: 9px;
 		height: 9px;
 		border-radius: 50%;
-		background: #6e6e6e;
+		background: #b9bec7;
 		box-shadow: 0 0 0 5px var(--bg);
-		transition: background-color var(--swap), scale var(--swap);
+		transition: background-color var(--leave), scale var(--leave);
 	}
 	.name {
 		padding-inline: 6px;
@@ -169,21 +154,27 @@ const STEPS = [
 		line-height: 1.4;
 		text-align: center;
 		text-wrap: balance;
-		transition: color var(--swap);
 	}
 	.step.done .node::before,
 	.step[aria-selected='true'] .node::before {
 		background: var(--accent);
+		transition: background-color var(--enter), scale var(--enter);
+	}
+	.step[aria-selected='true'] .node::before {
+		scale: 1.45;
+		box-shadow:
+			0 0 0 3px var(--bg),
+			0 0 0 4px var(--accent);
 	}
 	.step[aria-selected='true'] .name {
 		color: var(--head);
 	}
 	.line {
 		position: absolute;
-		top: 10px;
+		top: 9.5px;
 		left: 10%;
 		right: 10%;
-		height: 1px;
+		height: 2px;
 		background: var(--edge);
 	}
 	.fill {
@@ -213,8 +204,7 @@ const STEPS = [
 		aspect-ratio: 104 / 78;
 	}
 	/* All five texts share one cell, so the section is as tall as the longest and nothing below
-	   moves. They swap in one frame and the new one brightens as it slides in, so there is always
-	   exactly one readable text, however fast the clicks come. */
+	   moves. The old one clears quickly as the new one comes up, so they never read as two. */
 	.texts {
 		display: grid;
 		align-items: center;
@@ -224,17 +214,21 @@ const STEPS = [
 		min-width: 0;
 	}
 	@media (scripting: enabled) {
+		.text {
+			transition: opacity var(--swap-in);
+		}
 		.text:not(.on) {
 			visibility: hidden;
+			opacity: 0;
+			transition: opacity var(--swap-out), visibility 0s 0.28s;
 		}
 		.text.in {
-			animation: text-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+			animation: text-in var(--swap-in);
 		}
 	}
 	@keyframes text-in {
 		from {
-			opacity: 0.45;
-			transform: translateX(calc(var(--way) * 14px));
+			transform: translateX(calc(var(--way) * 8px));
 		}
 	}
 	.text h3 {
@@ -261,10 +255,8 @@ const STEPS = [
 		align-items: center;
 		margin-top: clamp(48px, 7vh, 72px);
 	}
-	/* The hero's button without its moving light or its halo. */
+	/* The white page's black pill, without its moving light or its halo. */
 	.end .cta-book {
-		--cta-bg: transparent;
-		--cta-edge: #6a6a6a;
 		grid-column: 2;
 		padding: 0.85em 2.1em;
 		font-size: 1.1rem;
@@ -280,7 +272,7 @@ const STEPS = [
 		height: 44px;
 		margin-left: 8px;
 		border-radius: 50%;
-		transition: color var(--swap), background-color var(--swap);
+		transition: color var(--leave), background-color var(--leave);
 	}
 	.play:focus-visible {
 		border-radius: 50%;
@@ -306,15 +298,80 @@ const STEPS = [
 		}
 		.step:is(:hover, :focus-visible) .node::before {
 			background: var(--head);
+			transition: background-color var(--enter), scale var(--enter);
 		}
 		.play:is(:hover, :focus-visible) {
-			background: #232323;
+			background: #f0f1f3;
 			color: var(--head);
+			transition: color var(--enter), background-color var(--enter);
 		}
 	}
 	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 		.step:is(:hover, :focus-visible) .node::before {
 			scale: 1.45;
+		}
+	}
+
+	/* Desktop: the shared spacing; the heading on one line. */
+	@media (min-width: 801px) {
+		#process {
+			scroll-margin-top: var(--land-margin);
+			padding-block: var(--space-section);
+		}
+		#process .sec-title {
+			max-width: none;
+		}
+		#process .sec-title [data-line] {
+			display: inline-block;
+		}
+		.proc {
+			max-width: var(--home-width);
+		}
+		.proc,
+		.stage,
+		.end {
+			margin-top: var(--space-block);
+		}
+		.step {
+			gap: 8px;
+		}
+		.node {
+			width: 17px;
+			height: 17px;
+		}
+		.node::before {
+			width: 7px;
+			height: 7px;
+			box-shadow: 0 0 0 4px var(--bg);
+		}
+		.name {
+			padding-inline: 4px;
+			font-size: 0.8125rem;
+		}
+		.line {
+			top: 7.75px;
+			height: 1.5px;
+		}
+		.stage {
+			grid-template-columns: minmax(0, clamp(240px, 41.6vh, 352px)) minmax(0, 480px);
+			gap: clamp(28px, 4.8vw, 70px);
+		}
+		.text h3 {
+			font-size: 1rem;
+		}
+		.text p {
+			font-size: var(--body-size);
+		}
+		.end .cta-book {
+			font-size: var(--button-size);
+		}
+		.play {
+			width: 36px;
+			height: 36px;
+		}
+		.play svg {
+			width: 13px;
+			height: 13px;
 		}
 	}
 
@@ -329,11 +386,6 @@ const STEPS = [
 		}
 		.texts {
 			align-items: start;
-		}
-	}
-	@media (max-width: 700px) {
-		#process {
-			--round: 20px;
 		}
 	}
 	/* No room for five names in a row on a phone, so the line stands up: the names run down it,
@@ -365,9 +417,9 @@ const STEPS = [
 		.line {
 			top: 24px;
 			bottom: 24px;
-			left: 10px;
+			left: 9.5px;
 			right: auto;
-			width: 1px;
+			width: 2px;
 			height: auto;
 		}
 		.fill {
@@ -421,6 +473,10 @@ const STEPS = [
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.text,
+		.text:not(.on) {
+			transition: none;
+		}
 		.text.in {
 			animation: none;
 		}
@@ -428,23 +484,11 @@ const STEPS = [
 </style>
 
 <script>
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { runProcess } from '../scripts/process';
 
 	document.addEventListener('astro:page-load', () => {
 		const proc = document.querySelector<HTMLElement>('#process .proc');
 		if (!proc) return;
-		const stop = runProcess(proc);
-		// Late fonts change the section's height; the reveals further down re-measure.
-		const resize = new ResizeObserver(() => ScrollTrigger.refresh());
-		resize.observe(proc);
-		document.addEventListener(
-			'astro:before-swap',
-			() => {
-				stop();
-				resize.disconnect();
-			},
-			{ once: true },
-		);
+		document.addEventListener('astro:before-swap', runProcess(proc), { once: true });
 	});
 </script>

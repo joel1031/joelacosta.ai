@@ -157,8 +157,8 @@ export function runProcess(root: HTMLElement): () => void {
 		);
 	});
 
-	// The dots make room for a real mouse; a finger has nothing to hover with.
-	if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+	// The dots answer a real mouse; a finger has nothing to hover with.
+	if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
 		const point = (e: PointerEvent) => e.pointerType === 'mouse' && field.point({ x: e.clientX, y: e.clientY });
 		board.addEventListener('pointermove', point, passive);
 		board.addEventListener('pointerleave', () => field.point(null), on);
